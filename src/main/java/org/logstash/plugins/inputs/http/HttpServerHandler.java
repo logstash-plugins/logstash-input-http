@@ -10,7 +10,11 @@ import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 
+import org.logstash.plugins.inputs.http.util.TlsPeerInfo;
+
 import java.net.InetSocketAddress;
+import java.util.Collections;
+import java.util.Map;
 import java.util.concurrent.ThreadPoolExecutor;
 
 import static io.netty.buffer.Unpooled.copiedBuffer;
@@ -24,20 +28,28 @@ public class HttpServerHandler extends SimpleChannelInboundHandler<FullHttpReque
     private final ThreadPoolExecutor executorGroup;
     private final HttpResponseStatus responseStatus;
     private final byte[] responseContent;
+    private final boolean exposeTlsPeerInfo;
 
     public HttpServerHandler(IMessageHandler messageHandler, ThreadPoolExecutor executorGroup,
                              HttpResponseStatus responseStatus, byte[] responseContent) {
+        this(messageHandler, executorGroup, responseStatus, responseContent, false);
+    }
+
+    public HttpServerHandler(IMessageHandler messageHandler, ThreadPoolExecutor executorGroup,
+                             HttpResponseStatus responseStatus, byte[] responseContent, boolean exposeTlsPeerInfo) {
         this.messageHandler = messageHandler;
         this.executorGroup = executorGroup;
         this.responseStatus = responseStatus;
         this.responseContent = responseContent;
+        this.exposeTlsPeerInfo = exposeTlsPeerInfo;
     }
 
     @Override
     public void channelRead0(ChannelHandlerContext ctx, FullHttpRequest msg) {
         final String remoteAddress = ((InetSocketAddress) ctx.channel().remoteAddress()).getAddress().getHostAddress();
         msg.retain();
-        final MessageProcessor messageProcessor = new MessageProcessor(ctx, msg, remoteAddress, messageHandler, responseStatus, responseContent);
+        final Map<String, String> tlsPeerInfo = exposeTlsPeerInfo ? TlsPeerInfo.of(ctx) : Collections.emptyMap();
+        final MessageProcessor messageProcessor = new MessageProcessor(ctx, msg, remoteAddress, tlsPeerInfo, messageHandler, responseStatus, responseContent);
         executorGroup.execute(messageProcessor);
     }
 

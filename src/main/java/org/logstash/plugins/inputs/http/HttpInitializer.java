@@ -23,6 +23,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class HttpInitializer extends ChannelInitializer<SocketChannel> {
     private final IMessageHandler messageHandler;
     private SslHandlerProvider sslHandlerProvider;
+    private boolean exposeTlsPeerInfo = false;
     private final int maxContentLength;
     private final HttpResponseStatus responseStatus;
     private final byte[] responseContent;
@@ -55,7 +56,12 @@ public class HttpInitializer extends ChannelInitializer<SocketChannel> {
         pipeline.addLast(new RejectWhenBlockedInboundHandler(executionObserver, Duration.ofSeconds(10)));
         pipeline.addLast(new HttpContentDecompressor());
         pipeline.addLast(new HttpObjectAggregator(maxContentLength));
-        pipeline.addLast(new HttpServerHandler(messageHandler.copy(), executorGroup, responseStatus, responseContent));
+        pipeline.addLast(new HttpServerHandler(messageHandler.copy(), executorGroup, responseStatus, responseContent, exposeTlsPeerInfo));
+    }
+
+    /** Makes the details of the client certificate available to the message handler (requires SSL). */
+    public void enableTlsPeerInfo() {
+        this.exposeTlsPeerInfo = true;
     }
 
     public void enableSSL(SslHandlerProvider sslHandlerProvider) {
