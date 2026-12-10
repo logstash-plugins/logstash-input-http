@@ -181,7 +181,9 @@ class LogStash::Inputs::Http < LogStash::Inputs::Base
     validate_ssl_settings!
 
     validate_dump_size_system_property!
-    
+
+    validate_basic_auth_settings!
+
     if @user && @password
       token = Base64.strict_encode64("#{@user}:#{@password.value}")
       @auth_token = "Basic #{token}"
@@ -288,6 +290,13 @@ class LogStash::Inputs::Http < LogStash::Inputs::Base
     WireLogger.validate_dump_size_property
   end
   private :validate_dump_size_system_property!
+
+  def validate_basic_auth_settings!
+    return if @user.nil? == @password.nil?
+
+    set, missing = @user.nil? ? ['password', 'user'] : ['user', 'password']
+    raise LogStash::ConfigurationError, "Both `user` and `password` must be set to enable basic authentication, but only `#{set}` was configured. Please also set `#{missing}`, or remove `#{set}`."
+  end
 
   def validate_ssl_settings!
     ssl_config_name = original_params.include?('ssl') ? 'ssl' : 'ssl_enabled'

@@ -77,7 +77,8 @@ return a 429 if the queue is busy, and will not time out in the event of a busy 
 
 ==== Security
 This plugin supports standard HTTP basic authentication headers to identify the requester.
-You can pass in a username, password combination while sending data to this input
+You can pass in a username, password combination while sending data to this input.
+The <<plugins-{type}s-{plugin}-user>> and <<plugins-{type}s-{plugin}-password>> settings must be configured together; setting only one of them is a configuration error.
 
 You can also setup SSL and send data securely over https, with multiple options such as
 validating the client's certificate.
@@ -252,7 +253,7 @@ The host or ip to bind
   * Value type is <<password,password>>
   * There is no default value for this setting.
 
-Password for basic authorization
+Password for basic authorization. Requires <<plugins-{type}s-{plugin}-user>> to be set as well.
 
 [id="plugins-{type}s-{plugin}-port"]
 ===== `port` 
@@ -511,7 +512,7 @@ Number of threads to use for both accepting connections and handling requests
   * Value type is <<string,string>>
   * There is no default value for this setting.
 
-Username for basic authorization
+Username for basic authorization. Requires <<plugins-{type}s-{plugin}-password>> to be set as well.
 
 [id="plugins-{type}s-{plugin}-obsolete-options"]
 ==== HTTP Input Obsolete Configuration Options
