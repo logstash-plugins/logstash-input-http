@@ -1,3 +1,6 @@
+## 4.3.2
+  - Fix: raise a configuration error when only one of `user` and `password` is set, instead of silently running without authentication [#88](https://github.com/logstash-plugins/logstash-input-http/issues/88)
+
 ## 4.3.1
   - Update Netty dependency to 4.1.141.Final [#248](https://github.com/logstash-plugins/logstash-input-http/pull/248)
 

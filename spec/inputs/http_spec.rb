@@ -42,6 +42,42 @@ describe LogStash::Inputs::Http do
     let(:config) { { "port" => port } }
   end
 
+  context "basic auth settings validation" do
+    after(:each) { plugin.stop }
+
+    context "when only `password` is set" do
+      let(:config) { super().merge("password" => "pwd") }
+
+      it "raises a configuration error naming both settings" do
+        expect { plugin.register }
+          .to raise_error(LogStash::ConfigurationError, a_string_including("`user`", "`password`"))
+      end
+    end
+
+    context "when only `user` is set" do
+      let(:config) { super().merge("user" => "test") }
+
+      it "raises a configuration error naming both settings" do
+        expect { plugin.register }
+          .to raise_error(LogStash::ConfigurationError, a_string_including("`user`", "`password`"))
+      end
+    end
+
+    context "when both `user` and `password` are set" do
+      let(:config) { super().merge("user" => "test", "password" => "pwd") }
+
+      it "registers" do
+        expect { plugin.register }.not_to raise_error
+      end
+    end
+
+    context "when neither `user` nor `password` is set" do
+      it "registers" do
+        expect { plugin.register }.not_to raise_error
+      end
+    end
+  end
+
   context "when port is unavailable" do
     around(:each) do |example|
       with_bound_port(port: port, &example)
